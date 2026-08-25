@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>自治会 新会計入力フォーム</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      font-size: 40px;
+      line-height: 1.5;
+    }
+
+    form {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    h1 {
+        max-width: 800px;      /* フォームと同じ幅に */
+        margin: 0 auto 8px;    /* 上0 / 左右中央 / 下に少し余白 */
+        text-align: center;    /* 文字を中央寄せ */
+        font-size: 125%;       /* 少し大きめのタイトル */
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    small {
+      display: block;
+      color: #555;
+      font-size: 70%;
+      }
+
+    input, select {
+      background-color: #f0f0f0;
+      border: 1px solid #ccc;
+      width: 100%;
+      height: 50px;
+      padding: 0 6px;
+      box-sizing: border-box;
+      font-size: 80%;
+    }
+
+    textarea {
+      background-color: #f0f0f0;
+      border: 1px solid #ccc;
+      width: 100%;
+      margin-top: 15px;
+      padding: 6px;
+      box-sizing: border-box;
+      font-size: 80%;
+    }
+
+    button {
+      margin-top: 16px;
+      padding: 10px;
+      width: 50%;              /* 画面幅の5割に */
+      font-size: 100%;
+      background-color: #00cccc;
+      color: #fff;
+      border: none;
+      border-radius: 999px;    /* しっかり丸いボタン */
+      cursor: pointer;
+      display: block;          
+      margin-left: auto;       /* 中央寄せ */
+      margin-right: auto;      /* 中央寄せ */
+    }
+
+    button:hover {
+      background-color: #0099cc;/* マウスを乗せた時だけ少し濃く */
+    }
+
+  </style>
+</head>
+<body>
+  <h1>自治会 会計入力フォーム</h1><Br>
+
+  <form id="accountForm">
+    <!-- 日付 -->
+    <div>
+      <label for="date">日付</label>
+      <small>支払い日や入金日を入力してください。</small>
+      <input type="date" id="date" name="date" required>
+    </div><Br>
+
+    <!-- 区分 -->
+    <div>
+      <label for="type">区分</label>
+      <small>入金は「収入」、支払いは「支出」、振替は「振替」を選びます。</small>
+      <select id="type" name="type" required>
+        <option value="">選択してください</option>
+        <option value="収入">収入</option>
+        <option value="支出">支出</option>
+        <option value="振替">振替</option>
+      </select>
+    </div><Br>
+
+    <!-- 科目 -->
+    <div>
+      <label for="category">科目</label>
+      <small>区分を選ぶと、該当する取引科目を選べます。</small>
+      <select id="category" name="category" required>
+        <option value="">区分を先に選んでください</option>
+      </select>
+    </div><Br>
+
+    <!-- 入出金方法 -->
+    <div>
+      <label for="paymentMethod">入出金方法</label>
+      <small>区分を選ぶと、該当する入出金方法を選べます。</small>
+      <select id="paymentMethod" name="paymentMethod" required>
+        <option value="">区分を先に選んでください</option>
+      </select>
+    </div><Br>
+
+    <!-- 金額 -->
+    <div>
+      <label for="amount">金額</label>
+      <small>カンマなしで入力してください。（例：3000）</small>
+      <input type="number" id="amount" name="amount" required>
+    </div><Br>
+
+    <!-- 内容（メモ） -->
+    <div>
+      <label for="memo">内容</label>
+      <small>支払いや入金の宛先、内容などを入力してください。</small>
+      <textarea id="memo" name="memo" rows="2"></textarea>
+    </div><Br>
+
+    <!-- 送信ボタン -->
+    <div>
+     <button type="submit" onclick="return confirm('この内容で登録してよろしいですか？');">登録
+     </button>
+    </div>
+
+  <script>
+  // 区分ごとの科目リスト
+  document.addEventListener('DOMContentLoaded', () => {
+  const categories = {
+    '収入': ['自治会費', '自治組織助成金', '地域活動費', '集団回収事業補助金', '集団回収売上げ', '電柱等敷地利用料', '受取利息', '雑収入'],
+    '支出': ['固定資産税', '災対連分担金', '慶弔費','事務用品費', '交通費', '通信費', '団地案内板更新費', '公園等樹木剪定費', '雑費'],
+    '振替': ['現金から三井普通', '現金からゆうちょ普通', '現金から三井定期','現金からゆうちょ定期', '三井普通から現金', 'ゆうちょ普通から現金', '三井定期から現金', 'ゆうちょ定期から現金']
+  };
+
+  const paymentMethods = {
+    '収入': ['現金を受取', '三井普通に入金', 'ゆうちょ普通に入金', '三井定期に入金', 'ゆうちょ定期に入金'],
+    '支出': ['現金で支払い', '三井普通から支払い', 'ゆうちょ普通から支払い', '三井定期から支払い', 'ゆうちょ定期から支払い'],
+    '振替': ['三井普通から現金引出し', 'ゆうちょ普通から現金引出し', '三井定期から現金引出し', 'ゆうちょ定期から現金引出し', '現金を三井普通に預金', '現金をゆうちょ普通に預金', '現金を三井定期に預金', '現金をゆうちょ定期に預金']
+  };
+
+  const typeSelect = document.getElementById('type');
+  const categorySelect = document.getElementById('category');
+  const paymentMethodSelect = document.getElementById('paymentMethod');
+
+  function setOptions(select, items, firstText) {
+    select.innerHTML = '';
+    const first = document.createElement('option');
+    first.value = '';
+    first.textContent = firstText;
+    select.appendChild(first);
+
+    items.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item;
+      opt.textContent = item;
+      select.appendChild(opt);
+    });
+  }
+
+  typeSelect.addEventListener('change', () => {
+    const t = typeSelect.value;
+
+    if (!t) {
+      setOptions(categorySelect, [], '区分を先に選んでください');
+      setOptions(paymentMethodSelect, [], '区分を先に選んでください');
+      return;
+    }
+
+    setOptions(categorySelect, categories[t] || [], '選択してください');
+    setOptions(paymentMethodSelect, paymentMethods[t] || [], '選択してください');
+  });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('accountForm');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = {
+      date: document.getElementById('date').value,
+      type: document.getElementById('type').value,
+      category: document.getElementById('category').value,
+      paymentMethod: document.getElementById('paymentMethod').value,
+      amount: document.getElementById('amount').value,
+      content: document.getElementById('content').value
+    };
+
+    try {
+      const response = await fetch('https://script.google.com/macros/s/AKfycbyZ4I9IKRmCa5Yibl-yz6VyaNWn4nWCXftVx_FzIn9LT5L4NMKcWJNBwnYNgKmLMNcI-A/exec', 
+        {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+
+      if (result.result === 'success') {
+        alert('登録できました');
+        form.reset();
+
+        document.getElementById('category').innerHTML =
+          '<option value="">区分を先に選んでください</option>';
+        document.getElementById('paymentMethod').innerHTML =
+          '<option value="">区分を先に選んでください</option>';
+      } else {
+        alert('登録に失敗しました');
+      }
+    } catch (error) {
+      alert('送信エラーが発生しました');
+      console.error(error);
+    }
+  });
+});
+
+</script>
+
+</body>
+</html>
