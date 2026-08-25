@@ -213,7 +213,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = await response.json();
 
       if (result.result === 'success') {
-        alert('登録できました');
         form.reset();
 
         document.getElementById('category').innerHTML =
